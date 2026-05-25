@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Victoria Day Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:    #202124;
+      --ink2:   #5f6368;
+      --ink3:   #9aa0a6;
+      --white:  #ffffff;
+      --gray1:  #f8f9fa;
+      --gray2:  #e8eaed;
+      --gray3:  #dadce0;
+      --green:  #1a7a4a;
+      --green2: #15623c;
+      --greenl: #eef7f2;
+      --sans:   'Inter', system-ui, sans-serif;
+      --ease:   cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html { font-size: 17px; }
+    body {
+      font-family: var(--sans);
+      background: var(--white);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── HERO ─────────────────────────────────────── */
+    #s-hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-logo {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-h1 {
+      font-size: clamp(4.5rem, 12vw, 9rem);
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1.05;
+      margin-bottom: 1.75rem;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-h1 strong { font-weight: 700; }
+
+    .hero-victoria {
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: -0.04em;
+    }
+
+    .hero-p {
+      font-size: 1.15rem;
+      color: var(--ink2);
+      line-height: 1.75;
+      max-width: 520px;
+      margin: 0 auto 3rem;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--green);
+      color: #fff;
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: 1rem;
+      padding: 15px 36px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.18s;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-cta:hover { background: var(--green2); }
+
+    .hero-meta {
+      font-size: 0.82rem;
+      color: var(--ink3);
+    }
+
+    .hero-meta a { color: var(--ink3); text-decoration: none; }
+    .hero-meta a:hover { text-decoration: underline; }
+
+    /* ── QUIZ ─────────────────────────────────────── */
+    #s-quiz {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Progress — full width strip at the very top */
+    .prog-track {
+      display: flex;
+      width: 100%;
+      height: 3px;
+      background: var(--gray2);
+      margin-bottom: 0;
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.4s var(--ease);
+    }
+
+    .quiz-inner {
+      width: 100%;
+      max-width: 620px;
+      padding: 3.5rem 2rem 5rem;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+    }
+
+    .quiz-logo {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.04em;
+    }
+
+    .quiz-counter {
+      font-size: 0.82rem;
+      color: var(--ink3);
+    }
+
+    /* Question */
+    .q-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink3);
+      margin-bottom: 0.75rem;
+    }
+
+    .q-text {
+      font-size: clamp(1.4rem, 3vw, 1.85rem);
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.35;
+      margin-bottom: 2rem;
+    }
+
+    /* Options */
+    .opts {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 2.5rem;
+    }
+
+    .opts.g2 { grid-template-columns: 1fr 1fr; }
+
+    .opt {
+      background: var(--white);
+      border: 1px solid var(--gray3);
+      border-radius: 8px;
+      padding: 1.1rem 1.25rem;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--sans);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .opt:hover {
+      background: var(--gray1);
+      border-color: #bdbdbd;
+    }
+
+    .opt.sel {
+      background: var(--greenl);
+      border-color: var(--green);
+    }
+
+    .opt-em { font-size: 1.5rem; line-height: 1; flex-shrink: 0; }
+
+    .opt-lbl { font-size: 1rem; font-weight: 500; color: var(--ink); line-height: 1.3; }
+    .opt-sub { font-size: 0.78rem; color: var(--ink3); margin-top: 3px; }
+
+    /* Nav */
+    .q-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      color: var(--ink2);
+      font-size: 0.9rem;
+      font-family: var(--sans);
+      cursor: pointer;
+      padding: 10px 0;
+      transition: color 0.15s;
+    }
+
+    .btn-back:hover { color: var(--ink); }
+    .btn-back.ghost { visibility: hidden; }
+
+    .btn-next {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-next:hover:not(:disabled) { background: var(--green2); }
+    .btn-next:disabled { background: var(--gray2); color: var(--ink3); cursor: not-allowed; }
+
+    /* ── LOADING ──────────────────────────────────── */
+    #s-loading {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 3rem;
+      text-align: center;
+    }
+
+    .load-ring {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--gray2);
+      border-top-color: var(--green);
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 1.25rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .load-h {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+    }
+
+    .load-p { font-size: 0.85rem; color: var(--ink3); }
+
+    .load-dots::after {
+      content: '';
+      animation: dots 1.6s steps(4, end) infinite;
+    }
+    @keyframes dots { 0%,100%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} }
+
+    /* ── RESULT ───────────────────────────────────── */
+    #s-result {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 6rem;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .res-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--gray2);
+    }
+
+    .res-logo {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--green);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-sm {
+      background: none;
+      border: 1px solid var(--gray3);
+      border-radius: 4px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      color: var(--ink2);
+      cursor: pointer;
+      font-family: var(--sans);
+      transition: background 0.15s;
+    }
+
+    .btn-sm:hover { background: var(--gray1); }
+
+    .res-header { margin-bottom: 1.75rem; }
+
+    .res-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 0.4rem;
+    }
+
+    .res-title {
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 300;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .res-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .res-tag {
+      background: var(--gray1);
+      border: 1px solid var(--gray3);
+      color: var(--ink2);
+      font-size: 0.7rem;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    /* Itinerary */
+    .itin-body {
+      font-size: 0.93rem;
+      line-height: 1.85;
+      color: var(--ink2);
+    }
+
+    .itin-body p { margin-bottom: 0.85rem; }
+    .itin-body p:last-child { margin-bottom: 0; }
+
+    .itin-stop {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 0.95rem;
+      margin: 1.5rem 0 0.4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray2);
+    }
+
+    .itin-stop:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+
+    .itin-tip {
+      font-size: 0.82rem;
+      color: var(--ink3);
+      margin: 0.3rem 0 0.75rem;
+      padding-left: 1.5rem;
+    }
+
+    .itin-close {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray2);
+      font-size: 0.88rem;
+      color: var(--ink2);
+      font-style: italic;
+    }
+
+    /* Result actions */
+    .res-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray2);
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: white;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--green2); }
+
+    .btn-outline {
+      background: none;
+      color: var(--ink2);
+      border: 1px solid var(--gray3);
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-outline:hover { background: var(--gray1); }
+
+    /* Error */
+    .err-box {
+      border: 1px solid #fad2c8;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      color: #c0392b;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+      background: #fff8f6;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.72rem;
+      color: var(--ink3);
+      border-top: 1px solid var(--gray2);
+      margin-top: 4rem;
+    }
+
+    footer a { color: var(--ink3); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 540px) {
+      .opts.g2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════ HERO ════════════ -->
+<section id="s-hero">
+  <div>
+    <div class="hero-logo">Greater Victoria, BC</div>
+    <h1 class="hero-h1"><span class="hero-victoria">Victoria</span><br><strong>Day Planner</strong></h1>
+    <p class="hero-p">Answer 5 quick questions and get a personalized local itinerary — built from Reddit, local tourism sites, Google Maps, and city guides.</p>
+    <button class="hero-cta" onclick="startQuiz()">
+      Start planning
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="hero-meta">
+      Free &nbsp;&middot;&nbsp; No account needed &nbsp;&middot;&nbsp;
+      Powered by <a href="https://anthropic.com" target="_blank">Claude AI</a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ QUIZ ════════════ -->
+<section id="s-quiz" class="hidden">
+  <div class="prog-track">
+    <div class="prog-fill" id="prog-fill" style="width:20%"></div>
+  </div>
+
+  <div class="quiz-inner">
+    <div class="quiz-topbar">
+      <div class="quiz-logo">Victoria Day Planner</div>
+      <div class="quiz-counter" id="q-counter">Step 1 of 5</div>
+    </div>
+
+    <div id="q-wrap"></div>
+  </div>
+</section>
+
+<!-- ════════════ LOADING ════════════ -->
+<section id="s-loading" class="hidden">
+  <div>
+    <div class="load-ring"></div>
+    <div class="load-h">Building your day plan<span class="load-dots"></span></div>
+    <div class="load-p">Finding the best spots in Victoria for you</div>
+  </div>
+</section>
+
+<!-- ════════════ RESULT ════════════ -->
+<section id="s-result" class="hidden">
+  <div class="res-topbar">
+    <div class="res-logo">Victoria Day Planner</div>
+    <button class="btn-sm" onclick="window.print()">Print</button>
+  </div>
+
+  <div class="res-header">
+    <div class="res-label">Your personalized itinerary</div>
+    <div class="res-title" id="r-title">Your Victoria Day</div>
+    <div class="res-tags" id="r-tags"></div>
+  </div>
+
+  <div class="itin-body" id="r-body"></div>
+
+  <div class="res-actions">
+    <button class="btn-primary" onclick="restart()">&larr; Plan another day</button>
+    <button class="btn-outline" onclick="share()">Share &nearr;</button>
+  </div>
+</section>
+
+<footer>
+  Made for newcomers &amp; visitors to <strong>Greater Victoria, BC</strong>
+  &nbsp;&middot;&nbsp;
+  <a href="https://anthropic.com" target="_blank">Claude AI</a>
+  &nbsp;&middot;&nbsp; V1
+  &nbsp;&middot;&nbsp;
+  <span id="kb-freshness" style="color:var(--ink3);font-size:0.8rem"></span>
+  &nbsp;&middot;&nbsp;
+  <a href="mailto:viennaluo.autumn@gmail.com">Get Support</a>
+</footer>
+
+<script>
+const STEPS = [
+  {
+    key: 'dayType',
+    q: 'What kind of day are you dreaming of?',
+    cols: 2,
+    opts: [
+      { v: 'nature escape',      e: '🌲', l: 'Nature escape',    s: 'Forests, beaches, fresh air' },
+      { v: 'food and culture',   e: '🍜', l: 'Food & culture',   s: 'Local eats, art, markets' },
+      { v: 'family fun',         e: '👨‍👩‍👧', l: 'Family fun',       s: 'Kid-friendly, memorable' },
+      { v: 'day trip adventure', e: '⛴️',  l: 'Day trip',         s: 'Nearby islands or towns' },
+    ]
+  },
+  {
+    key: 'groupType',
+    q: "Who's joining you today?",
+    cols: 2,
+    opts: [
+      { v: 'solo',                   e: '🧍', l: 'Just me',          s: 'My own pace, my rules' },
+      { v: 'couple',                 e: '💑', l: 'Couple',           s: 'Partner or close friend' },
+      { v: 'family with young kids', e: '👶', l: 'Family with kids', s: 'Little ones in tow' },
+      { v: 'group of friends',       e: '🎉', l: 'Friend group',     s: 'The more the merrier' },
+    ]
+  },
+  {
+    key: 'transport',
+    q: 'How are you getting around?',
+    cols: 2,
+    opts: [
+      { v: 'walking and transit',        e: '🚌', l: 'Walk & transit', s: 'No car needed' },
+      { v: 'own car',                    e: '🚗', l: 'Own car',        s: 'Flexible, go anywhere' },
+      { v: 'mix of walking and driving', e: '🗺️',  l: 'Mix of both',   s: 'Walk some, drive some' },
+      { v: 'cycling',                    e: '🚲', l: 'Cycling',        s: 'Bike paths & trails' },
+    ]
+  },
+  {
+    key: 'energy',
+    q: "What's your energy level today?",
+    cols: 2,
+    opts: [
+      { v: 'easy and relaxed',       e: '😌', l: 'Easy & relaxed',      s: 'Gentle, no rushing' },
+      { v: 'moderately active',      e: '🚶', l: 'Moderate',            s: 'Some walking, some rest' },
+      { v: 'active and outdoorsy',   e: '🥾', l: 'Active & outdoorsy',  s: 'Trails, hills, moving' },
+      { v: 'packed and adventurous', e: '⚡', l: 'Packed & adventurous',s: 'Maximize every hour' },
+    ]
+  },
+  {
+    key: 'duration',
+    q: 'How long is your day out?',
+    cols: 2,
+    opts: [
+      { v: 'a morning outing (3-4 hours)',    e: '🌅', l: 'Morning only',  s: '3–4 hours' },
+      { v: 'an afternoon outing (3-4 hours)', e: '☀️',  l: 'Afternoon only',s: '3–4 hours' },
+      { v: 'a half day (5-6 hours)',          e: '🌤️',  l: 'Half day',      s: '5–6 hours' },
+      { v: 'a full day (8+ hours)',           e: '🌙', l: 'Full day',       s: 'Morning to evening' },
+    ]
+  },
+  {
+    key: 'budget',
+    q: "What's your budget for the day?",
+    cols: 2,
+    opts: [
+      { v: 'free and low-cost (under $20 per person)', e: '🆓', l: 'Free / low-cost', s: 'Parks, walks, free spots' },
+      { v: 'mid-range ($20–$60 per person)',           e: '💸', l: 'Mid-range',        s: 'Cafes, museums, activities' },
+      { v: 'splurge ($60+ per person)',                e: '✨', l: 'Splurge',          s: 'Fine dining, tours, tea' },
+      { v: 'mix of free and paid',                    e: '🎯', l: 'Mix it up',         s: 'Some free, some paid' },
+    ]
+  }
+];
+
+let step = 0;
+const ans = {};
+// ── Data freshness badge in footer ────────────────────────────
+(async () => {
+  try {
+    const r = await fetch('/reddit-knowledge.json');
+    if (!r.ok) return;
+    const d = await r.json();
+    const scraped = d?.meta?.scraped_at;   // e.g. "2026-05-25 12:08"
+    if (!scraped) return;
+    const date = new Date(scraped.replace(' ', 'T'));
+    const months = Math.floor((Date.now() - date) / (1000 * 60 * 60 * 24 * 30));
+    const label  = months === 0 ? 'Tips updated this month'
+                 : months === 1 ? 'Tips updated 1 month ago'
+                 :                `Tips updated ${months} months ago`;
+    const badge  = document.getElementById('kb-freshness');
+    if (badge) badge.textContent = label;
+  } catch (_) {}
+})();
+
+function show(id) {
+  ['s-hero', 's-quiz', 's-loading', 's-result'].forEach(s =>
+    document.getElementById(s).classList.toggle('hidden', s !== id)
+  );
+  window.scrollTo({ top: 0 });
+}
+
+function startQuiz() {
+  step = 0;
+  renderQ();
+  show('s-quiz');
+}
+
+function restart() {
+  Object.keys(ans).forEach(k => delete ans[k]);
+  step = 0;
+  show('s-hero');
+}
+
+function renderQ() {
+  const s = STEPS[step];
+  const isLast = step === STEPS.length - 1;
+  const hasAns = !!ans[s.key];
+
+  // Progress bar width
+  document.getElementById('prog-fill').style.width = ((step + 1) / STEPS.length * 100) + '%';
+  document.getElementById('q-counter').textContent = `Step ${step + 1} of ${STEPS.length}`;
+
+  const optsHtml = s.opts.map(o => `
+    <button class="opt ${ans[s.key] === o.v ? 'sel' : ''}"
+            onclick="pick('${s.key}','${o.v.replace(/'/g,"\\'")}',this)">
+      <span class="opt-em">${o.e}</span>
+      <div>
+        <div class="opt-lbl">${o.l}</div>
+        <div class="opt-sub">${o.s}</div>
+      </div>
+    </button>`).join('');
+
+  document.getElementById('q-wrap').innerHTML = `
+    <div class="q-eyebrow">Step ${step + 1} of ${STEPS.length}</div>
+    <div class="q-text">${s.q}</div>
+    <div class="opts ${s.cols === 2 ? 'g2' : ''}">${optsHtml}</div>
+    <div class="q-nav">
+      <button class="btn-back ${step === 0 ? 'ghost' : ''}" onclick="goBack()">&larr; Back</button>
+      <button class="btn-next" id="btn-next" onclick="goNext()" ${!hasAns ? 'disabled' : ''}>
+        ${isLast ? 'Build my plan &rarr;' : 'Continue &rarr;'}
+      </button>
+    </div>`;
+}
+
+function pick(key, val, el) {
+  ans[key] = val;
+  el.closest('.opts').querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('btn-next').disabled = false;
+}
+
+function goBack() {
+  if (step > 0) { step--; renderQ(); }
+}
+
+function goNext() {
+  if (!ans[STEPS[step].key]) return;
+  if (step < STEPS.length - 1) { step++; renderQ(); }
+  else generate();
+}
+
+// ── KNOWLEDGE BASE HELPERS ───────────────────────────────────────
+
+async function loadKnowledgeBases() {
+  try {
+    const [kb, reddit] = await Promise.all([
+      fetch('/victoria-knowledge-base.json').then(r => r.ok ? r.json() : null),
+      fetch('/reddit-knowledge.json').then(r => r.ok ? r.json() : null),
+    ]);
+    return { kb, reddit };
+  } catch (e) {
+    return { kb: null, reddit: null };
+  }
+}
+
+// Budget tiers → allowed cost strings from knowledge base
+const BUDGET_COSTS = {
+  'free and low-cost (under $20 per person)': ['free', '$', '$–$$'],
+  'mid-range ($20–$60 per person)':           ['free', '$', '$$', '$–$$', '$$–$$$'],
+  'splurge ($60+ per person)':                ['free', '$', '$$', '$$$', '$$$$', '$–$$', '$$–$$$'],
+  'mix of free and paid':                     null, // all
+};
+
+function budgetMatch(cost, budget) {
+  const allowed = BUDGET_COSTS[budget];
+  if (!allowed || !cost) return true;
+  return allowed.some(b => cost.includes(b));
+}
+
+// Transport — which quiz values count as "has a car"
+function hasCar(transport) {
+  return transport === 'own car' || transport === 'mix of walking and driving';
+}
+
+function filterPlaces(kb, ans) {
+  if (!kb?.places) return [];
+  return kb.places.filter(p => {
+    const dayOk       = p.best_for_day_type?.includes(ans.dayType);
+    const energyOk    = p.best_for_energy?.includes(ans.energy);
+    const budgetOk    = budgetMatch(p.cost, ans.budget);
+    // Transport: walking users get walkable spots; car users get everything
+    const transportOk = hasCar(ans.transport)
+      ? true
+      : p.best_for_transport?.some(t => t === 'walking and transit' || t === 'cycling');
+    return dayOk && energyOk && budgetOk && transportOk;
+  }).slice(0, 8);
+}
+
+function filterRestaurants(kb, ans) {
+  if (!kb?.restaurants) return [];
+  // For pure nature days without food focus, still include 1–2 lunch options
+  return kb.restaurants.filter(r => {
+    const dayOk    = r.best_for_day_type?.includes(ans.dayType)
+                     || ans.dayType === 'nature escape'; // always show lunch options
+    const budgetOk = budgetMatch(r.price_range, ans.budget);
+    const walkOk   = hasCar(ans.transport)
+      ? true
+      : r.best_for_transport?.includes('walking and transit') !== false;
+    return dayOk && budgetOk && walkOk;
+  }).slice(0, 5);
+}
+
+function getRedditTips(reddit, places, restaurants) {
+  if (!reddit?.distilled_tips) return {};
+  const tips = {};
+  const allItems = [...places, ...restaurants];
+  // Match each place to reddit distilled_tips keys
+  for (const item of allItems) {
+    const nameLower = item.name.toLowerCase();
+    for (const [key, sentences] of Object.entries(reddit.distilled_tips)) {
+      if (nameLower.includes(key) || key.split(' ').every(w => nameLower.includes(w))) {
+        const clean = sentences.filter(s =>
+          s.length > 40 &&
+          !['ndp','vote','politic','assault','police','strike','crime','homeless'].some(n => s.toLowerCase().includes(n))
+        ).slice(0, 2);
+        if (clean.length) tips[item.name] = clean;
+        break;
+      }
+    }
+  }
+  return tips;
+}
+
+function buildPrompt(places, restaurants, redditTips, ans) {
+  // Transport context for Claude
+  const transportCtx = {
+    'walking and transit':        'no car — walking and BC Transit only; keep stops within downtown/inner neighbourhoods',
+    'own car':                    'has a car — can reach Langford (15 min), Saanich (20 min), Sidney (30 min), Butchart Gardens (25 min), Sooke (40 min)',
+    'mix of walking and driving': 'has a car and happy to walk — flexible range',
+    'cycling':                    'cycling — use bike-friendly routes and the Galloping Goose / Lochside trails',
+  };
+
+  // Format places for prompt
+  const placesText = places.map(p => {
+    const tips = redditTips[p.name] ? `\n   Reddit locals say: "${redditTips[p.name].join('" / "')}"` : '';
+    return `• ${p.name} (${p.neighbourhood}) — ${p.description} | Cost: ${p.cost || 'varies'} | Est. time: ${p.duration_estimate || '1–2h'}${p.tips?.length ? '\n   Tips: ' + p.tips.slice(0,2).join(' · ') : ''}${tips}`;
+  }).join('\n');
+
+  const restaurantsText = restaurants.map(r => {
+    const tips = redditTips[r.name] ? ` — locals say: "${redditTips[r.name][0]}"` : '';
+    return `• ${r.name} (${r.neighbourhood}) — ${r.description} | ${r.price_range}${tips}`;
+  }).join('\n');
+
+  return `You are a friendly, knowledgeable local guide for Greater Victoria, BC, Canada.
+Build a day plan using ONLY the curated places below — do not invent or substitute other places.
+
+VISITOR PREFERENCES:
+- Day type: ${ans.dayType}
+- Group: ${ans.groupType}
+- Getting around: ${ans.transport} (${transportCtx[ans.transport] || ''})
+- Energy: ${ans.energy}
+- Duration: ${ans.duration}
+- Budget: ${ans.budget}
+
+VETTED LOCAL PLACES — choose 3–5 that best fit the day:
+${placesText || '(use your knowledge of Greater Victoria)'}
+
+${restaurants.length ? `VETTED RESTAURANTS / FOOD SPOTS — suggest 1–2 that fit the budget:
+${restaurantsText}` : ''}
+
+FORMAT YOUR RESPONSE EXACTLY LIKE THIS:
+[A catchy day title on its own line]
+
+1️⃣ **Place Name** (Neighbourhood)
+[2–3 sentences: what to do/see, why it fits this visitor]
+💡 [one practical local tip — parking, transit stop, best time, what to order, etc.]
+
+[repeat for each stop]
+
+✨ [one warm closing sentence summing up the day]
+
+Rules: under 400 words · conversational like a local friend · include real timing suggestions · match the budget strictly.`;
+}
+
+// ── MAIN GENERATE ─────────────────────────────────────────────────
+
+async function generate() {
+  show('s-loading');
+
+  const loadH = document.querySelector('.load-h');
+  if (loadH) loadH.innerHTML = 'Loading local knowledge<span class="load-dots"></span>';
+
+  let prompt;
+  try {
+    const { kb, reddit } = await loadKnowledgeBases();
+    const places      = filterPlaces(kb, ans);
+    const restaurants = filterRestaurants(kb, ans);
+    const redditTips  = getRedditTips(reddit, places, restaurants);
+    prompt = buildPrompt(places, restaurants, redditTips, ans);
+  } catch (e) {
+    prompt = `You are a friendly local guide for Greater Victoria, BC.
+Visitor: ${ans.dayType} · ${ans.groupType} · ${ans.transport} · ${ans.energy} · ${ans.duration} · ${ans.budget}.
+Write a specific, practical Victoria day plan with 3–5 real local stops. Format: title, then 1️⃣2️⃣3️⃣ stops each with 💡 tip, end with ✨. Under 380 words.`;
+  }
+
+  if (loadH) loadH.innerHTML = 'Building your day plan<span class="load-dots"></span>';
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await res.json();
+    if (res.status === 429) throw new Error('You\'ve used your 3 free plans for today — come back tomorrow, or email viennaluo.autumn@gmail.com if you need more.');
+    if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+    renderResult(data.text || '');
+  } catch (err) {
+    renderResult(null, err.message);
+  }
+}
+
+function renderResult(text, errMsg) {
+  const titleMap = {
+    'nature escape':      'A nature day in Victoria',
+    'food and culture':   'A foodie day in Victoria',
+    'family fun':         'A family day in Victoria',
+    'day trip adventure': 'A Victoria day trip'
+  };
+  document.getElementById('r-title').textContent = titleMap[ans.dayType] || 'Your Victoria Day';
+
+  document.getElementById('r-tags').innerHTML =
+    [ans.dayType, ans.groupType, ans.energy, ans.duration, ans.budget].filter(Boolean)
+      .map(t => `<span class="res-tag">${t}</span>`).join('');
+
+  document.getElementById('r-body').innerHTML = errMsg
+    ? `<div class="err-box"><strong>Could not generate plan</strong><br>${errMsg}<br>
+       <small><button onclick="startQuiz()"
+         style="background:none;border:none;color:#c0392b;cursor:pointer;
+                text-decoration:underline;padding:0;font-family:var(--sans)">Try again</button>
+       or <a href="mailto:viennaluo.autumn@gmail.com" style="color:#c0392b">contact support</a>.</small></div>`
+    : formatItin(text);
+
+  show('s-result');
+}
+
+function formatItin(raw) {
+  let t = raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  t = t.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  t = t.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+
+  const lines = t.split('\n');
+  let html = '', inPara = false;
+  const flush = () => { if (inPara) { html += '</p>'; inPara = false; } };
+
+  lines.forEach((line, i) => {
+    const trimmed = line.trim();
+    if (!trimmed) { flush(); return; }
+
+    if (/^[1-9]️⃣/.test(trimmed) || /^[1-9]⃣/.test(trimmed)) {
+      flush();
+      html += `<div class="itin-stop">${trimmed.slice(0,2)} <span>${trimmed.slice(2).trim()}</span></div>`;
+      return;
+    }
+    if (trimmed.startsWith('💡')) {
+      flush();
+      html += `<div class="itin-tip">${trimmed}</div>`;
+      return;
+    }
+    if (trimmed.startsWith('✨')) {
+      flush();
+      html += `<div class="itin-close">${trimmed}</div>`;
+      return;
+    }
+    if (i === 0 || (i < 3 && html === '')) {
+      flush();
+      html += `<p style="font-size:1rem;font-weight:500;color:var(--ink);margin-bottom:1.25rem;">${trimmed}</p>`;
+      return;
+    }
+    if (!inPara) { html += '<p>'; inPara = true; } else html += ' ';
+    html += trimmed;
+  });
+
+  flush();
+  return html;
+}
+
+function share() {
+  const title = document.getElementById('r-title').textContent;
+  if (navigator.share) {
+    navigator.share({ title, text: 'My Victoria day plan', url: location.href });
+  } else {
+    navigator.clipboard.writeText(location.href)
+      .then(() => alert('Link copied!'))
+      .catch(() => alert('Share: ' + location.href));
+  }
+}
+</script>
+</body>
+</html>
